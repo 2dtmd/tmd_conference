@@ -65,29 +65,32 @@ permalink: /past_events/
 </style>
 
 {% comment %}
-  Photos are read automatically from assets/website_photos/<year>/ and shown in file-name order.
-  To add or remove a photo, just add or delete the file in that folder - nothing to edit here.
-  Tall (portrait) photos are cropped in the grid; the lines marked "focus" below choose which
-  part of those stays visible. The full photo always shows when clicked.
+  Which photos appear, and in what order, is set by the numbers in the list below.
+  Each entry is   folder | heading | photo numbers (comma-separated, shown left-to-right, 3 per row).
+  Photo 07 of 2025 means assets/website_photos/2025/2025_07.jpg.
+  To swap a photo, change its number; keep 6 or 9 per year so the rows stay full.
+  Tall (portrait) photos are cropped in the grid; the "focus" lines choose which part stays visible.
+  The full photo always shows when clicked.
 {% endcomment %}
 
-{% assign events = "2026|Singapore (2026);2025|Cambridge, UK (2025);2024|Hong Kong (2024);2023|Cambridge, UK (2023)" | split: ";" %}
+{% capture events %}
+2026|Singapore (2026)|02,08,03,06,10,13,09,11,12
+2025|Cambridge, UK (2025)|03,02,05,07,01,04
+2024|Hong Kong (2024)|01,02,03,04,06,07,08,09,10
+2023|Cambridge, UK (2023)|02,01,03,05,06,04
+{% endcapture %}
+{% assign events = events | strip | newline_to_br | split: "<br />" %}
 
 {% for ev in events %}
-{% assign parts = ev | split: "|" %}
+{% assign parts = ev | strip | split: "|" %}
 {% assign year = parts[0] %}
-{% assign folder = "/assets/website_photos/" | append: year | append: "/" %}
-{% assign photos = site.static_files | where_exp: "f", "f.path contains folder" | sort: "path" %}
+{% assign numbers = parts[2] | split: "," %}
 
 ## {{ parts[1] }}
 
-{% if photos.size > 0 %}
 <div class="past-gallery">
-{% for p in photos %}{% case p.name %}{% when "2023_04.jpg" %}{% assign focus = "center bottom" %}{% when "2025_01.jpg" %}{% assign focus = "center 75%" %}{% when "2025_04.jpg" %}{% assign focus = "center 60%" %}{% else %}{% assign focus = "center center" %}{% endcase %}<a href="{{ p.path | relative_url }}" data-caption="{{ parts[1] }}"><img src="{{ p.path | relative_url }}" style="object-position: {{ focus }};" loading="lazy" alt="2D TMDs {{ year }} conference photo {{ forloop.index }}"></a>{% endfor %}
+{% for n in numbers %}{% assign name = year | append: "_" | append: n | append: ".jpg" %}{% assign url = "/assets/website_photos/" | append: year | append: "/" | append: name | relative_url %}{% case name %}{% when "2023_04.jpg" %}{% assign focus = "center bottom" %}{% when "2025_01.jpg" %}{% assign focus = "center 75%" %}{% when "2025_04.jpg" %}{% assign focus = "center 60%" %}{% else %}{% assign focus = "center center" %}{% endcase %}<a href="{{ url }}" data-caption="{{ parts[1] }}"><img src="{{ url }}" style="object-position: {{ focus }};" loading="lazy" alt="2D TMDs {{ year }} conference photo {{ forloop.index }}"></a>{% endfor %}
 </div>
-{% else %}
-Photos coming soon.
-{% endif %}
 {% endfor %}
 
 <div class="pe-lightbox" role="dialog" aria-modal="true" aria-label="Photo viewer">
